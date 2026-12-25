@@ -1,0 +1,1825 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>BCA mobile</title>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,600;0,700;0,800;1,700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            height: 100%;
+            background-color: #000;
+            font-family: 'Open Sans', sans-serif;
+            display: flex;
+            justify-content: center;
+            color: #fff;
+            overflow: hidden;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 412px;
+            height: 100vh;
+            height: 100dvh;
+            background-color: #002855;
+            background-image: linear-gradient(180deg, #01264c 0%, #002045 100%);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(0,0,0,0.8);
+        }
+
+        /* =========================================
+           AREA YANG BISA DI-BLUR (Header + Main)
+           ========================================= */
+        .blur-target {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            width: 100%;
+            overflow: hidden;
+            transition: filter 0.25s ease;
+            will-change: filter;
+        }
+
+        .blur-target.blurred {
+            filter: blur(7px);
+            pointer-events: none;
+        }
+
+        /* HEADER */
+        .header {
+            background-color: #ffffff;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            z-index: 10;
+            flex-shrink: 0;
+        }
+
+        .logo-bca {
+            display: flex;
+            align-items: baseline;
+            font-style: italic;
+            color: #0060af;
+        }
+
+        .logo-bca .bca {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -1.5px;
+            color: #0060af;
+        }
+
+        .logo-bca .mobile {
+            font-size: 18px;
+            font-weight: 600;
+            margin-left: 6px;
+            color: #0060af;
+            letter-spacing: -0.5px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        /* =========================================
+           KOTAK STATUS INDIKATOR (HIJAU / BIRU / MERAH)
+           ========================================= */
+        .status-box {
+            width: 18px;
+            height: 18px;
+            background-color: #7ed321;
+            border: 1px solid #5ca814;
+            border-radius: 2px;
+            transition: background-color 0.18s ease, border-color 0.18s ease;
+            box-shadow: 0 0 4px rgba(126, 211, 33, 0.35);
+        }
+
+        /* Kondisi Biru (proses / aktivitas) */
+        .status-box.blue {
+            background-color: #008bd0;
+            border-color: #006ca8;
+            box-shadow: 0 0 6px rgba(0, 139, 208, 0.65);
+        }
+
+        /* Kondisi Merah (tidak ada koneksi internet) */
+        .status-box.red {
+            background-color: #e53935;
+            border-color: #b71c1c;
+            box-shadow: 0 0 6px rgba(229, 57, 53, 0.65);
+        }
+
+        .logout-icon {
+            width: 26px;
+            height: 26px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.12s ease;
+        }
+
+        .logout-icon:active {
+            transform: scale(0.9);
+        }
+
+        /* KONTEN UTAMA */
+        .main-content {
+            padding: 20px 20px 96px 20px;
+            flex: 1;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .greeting {
+            font-size: 17px;
+            font-weight: 400;
+            color: #e0e8f0;
+            margin-bottom: 4px;
+            letter-spacing: 0.2px;
+        }
+
+        .username {
+            font-size: 23px;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: 0.5px;
+            margin-bottom: 14px;
+        }
+
+        /* BANNER PROMO */
+        .banner {
+            position: relative;
+            width: 100%;
+            height: 64px;
+            border-radius: 12px;
+            background: linear-gradient(180deg, #d8f0ff 0%, #9bd4ff 60%, #e6f4ff 100%);
+            overflow: hidden;
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .banner::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 20% 80%, rgba(255,255,255,0.9) 0%, transparent 40%),
+                        radial-gradient(circle at 80% 70%, rgba(255,255,255,0.9) 0%, transparent 45%);
+        }
+
+        .banner-title-top {
+            margin-top: 5px;
+            background: #4a2c9c;
+            color: #fff;
+            font-size: 9px;
+            font-weight: 800;
+            padding: 1px 6px;
+            border-radius: 3px 3px 0 0;
+            letter-spacing: 0.3px;
+            z-index: 2;
+        }
+
+        .banner-title-mid {
+            background: #e91e63;
+            color: #fff;
+            font-size: 8px;
+            font-weight: 700;
+            padding: 1px 8px;
+            border-radius: 0 0 4px 4px;
+            letter-spacing: 0.5px;
+            z-index: 2;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .banner-cta {
+            position: absolute;
+            bottom: 4px;
+            background: linear-gradient(90deg, #e6a825 0%, #f7c945 50%, #e6a825 100%);
+            color: #1a1a1a;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 12px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            z-index: 3;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.25);
+        }
+
+        .banner-cta span {
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .orb-left, .orb-right {
+            position: absolute;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            top: 9px;
+            z-index: 2;
+            box-shadow: inset -4px -4px 8px rgba(0,0,0,0.4), 2px 2px 5px rgba(0,0,0,0.3);
+        }
+        .orb-left {
+            left: 40px;
+            background: radial-gradient(circle at 35% 35%, #4a7bb7, #16325c 70%);
+        }
+        .orb-right {
+            right: 40px;
+            background: radial-gradient(circle at 35% 35%, #47c27c, #165934 70%);
+        }
+
+        /* GRID MENU */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            row-gap: 16px;
+            column-gap: 10px;
+            padding: 0 2px;
+        }
+
+        .menu-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .icon-box {
+            width: 74px;
+            height: 74px;
+            background: linear-gradient(180deg, #008bd0 0%, #006ca8 100%);
+            border-radius: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 
+                inset 0 2px 3px rgba(255,255,255,0.25),
+                inset 0 -3px 4px rgba(0,0,0,0.3),
+                0 3px 6px rgba(0,0,0,0.35);
+            margin-bottom: 6px;
+            position: relative;
+        }
+
+        .icon-box.small-icon svg {
+            transform: scale(0.9);
+        }
+
+        .menu-label {
+            font-size: 11.5px;
+            font-weight: 400;
+            color: #e6eef8;
+            line-height: 1.2;
+            letter-spacing: 0.1px;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.6);
+        }
+
+        /* =========================================
+           BOTTOM NAVIGATION
+           ========================================= */
+        .bottom-nav {
+            background-color: #f7f7f7;
+            height: 64px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            position: relative;
+            width: 100%;
+            border-top: 1px solid #dcdcdc;
+            z-index: 80;
+            padding: 0 5px;
+            flex-shrink: 0;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #8c8c8c;
+            font-size: 10.5px;
+            font-weight: 600;
+            gap: 3px;
+            flex: 1;
+            padding-top: 6px;
+            cursor: pointer;
+            transition: color 0.15s ease;
+        }
+
+        .nav-item.active {
+            color: #0060af;
+        }
+
+        .nav-item svg {
+            width: 22px;
+            height: 22px;
+            fill: currentColor;
+        }
+
+        /* Tombol QRIS Tengah */
+        .nav-center-wrapper {
+            position: relative;
+            width: 75px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            height: 100%;
+        }
+
+        .qris-button {
+            position: absolute;
+            top: -18px;
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(180deg, #008bd0 0%, #00669e 100%);
+            border-radius: 18px;
+            border: 3px solid #ffffff;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            z-index: 85;
+        }
+
+        .qris-button:active {
+            transform: scale(0.93);
+            box-shadow: 0 1px 4px rgba(0,0,0,0.35);
+        }
+
+        .qris-label-logo {
+            margin-top: 38px;
+            font-size: 10px;
+            font-weight: 900;
+            color: #4a4a4a;
+            letter-spacing: -0.5px;
+            font-family: 'Arial Black', sans-serif;
+            display: flex;
+            align-items: center;
+        }
+        .qris-label-logo span {
+            color: #e91e63;
+            font-size: 6px;
+            vertical-align: top;
+            margin-left: 1px;
+        }
+
+        /* Styling khusus ikon Financial Diary */
+        .fd-icon-wrapper {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 0 4px rgba(0,0,0,0.15), 0 1px 3px rgba(0,0,0,0.2);
+        }
+
+        .fd-check-svg {
+            width: 44px;
+            height: 44px;
+            overflow: visible;
+        }
+
+        /* =========================================
+           POP-UP SUBMENU TRANSAKSI
+           ========================================= */
+        .transaction-popup {
+            position: fixed;
+            bottom: 76px;
+            left: 50%;
+            transform: translateX(-50%) scale(0.92) translateY(10px);
+            width: 162px;
+            margin-left: -65px;
+            background: #ffffff;
+            border-radius: 18px;
+            padding: 12px 10px 12px 14px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+            z-index: 35;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+        }
+
+        .transaction-popup.open {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) scale(1) translateY(0);
+        }
+
+        .transaction-popup::after {
+            content: '';
+            position: absolute;
+            bottom: -9px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-top: 10px solid #ffffff;
+            filter: drop-shadow(0 3px 2px rgba(0,0,0,0.15));
+        }
+
+        .popup-list {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .popup-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            padding: 2px 0;
+            transition: transform 0.1s ease;
+        }
+
+        .popup-item:active {
+            transform: scale(0.96);
+        }
+
+        .popup-icon {
+            width: 22px;
+            height: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .popup-text {
+            font-size: 13px;
+            font-weight: 700;
+            color: #004c8c;
+            letter-spacing: 0.1px;
+        }
+
+        /* =========================================
+           POP-UP KONFIRMASI LOGOUT
+           ========================================= */
+        .logout-modal-overlay {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            max-width: 412px;
+            margin: 0 auto;
+            background-color: rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(2px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 90;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.2s ease, visibility 0.2s ease;
+        }
+
+        .logout-modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .logout-dialog {
+            width: 86%;
+            max-width: 320px;
+            min-height: 310px;
+            background-color: #f5f5f5;
+            border: 1px solid #cccccc;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transform: scale(0.95);
+            transition: transform 0.2s ease;
+            padding-bottom: 12px;
+        }
+
+        .logout-modal-overlay.active .logout-dialog {
+            transform: scale(1);
+        }
+
+        .logout-dialog-title {
+            text-align: center;
+            font-size: 19px;
+            font-weight: 600;
+            color: #0b5388;
+            padding-top: 8px;
+            padding-bottom: 4px;
+            letter-spacing: 0.2px;
+        }
+
+        .logout-dialog-body {
+            padding: 0 16px;
+            font-size: 16.5px;
+            font-weight: 400;
+            color: #0b5388;
+            line-height: 1.35;
+            flex: 1;
+            margin-top: 2px;
+        }
+
+        .logout-dialog-actions {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            padding: 0 14px;
+            margin-top: 12px;
+        }
+
+        .logout-btn {
+            flex: 1;
+            height: 46px;
+            border: 1px solid #14588c;
+            border-radius: 7px;
+            background: linear-gradient(180deg, #3ca5eb 0%, #1982c9 48%, #0b67ad 52%, #09528c 100%);
+            box-shadow: inset 0 1px 1px rgba(255,255,255,0.45), 0 2px 3px rgba(0,0,0,0.3);
+            color: #ffffff;
+            font-family: 'Open Sans', sans-serif;
+            font-size: 18px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.1s ease, filter 0.1s ease;
+            text-shadow: 0 1px 1px rgba(0,0,0,0.35);
+        }
+
+        .logout-btn:active {
+            transform: scale(0.97);
+            filter: brightness(0.93);
+        }
+
+        /* =========================================
+           POP-UP INFO SALDO m-Info
+           ========================================= */
+        .saldo-modal-overlay {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            max-width: 412px;
+            margin: 0 auto;
+            background-color: rgba(0, 0, 0, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 95;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.2s ease, visibility 0.2s ease;
+        }
+
+        .saldo-modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .saldo-dialog {
+            width: 80%;
+            max-width: 310px;
+            min-height: 300px;
+            background-color: #f4f4f4;
+            border: 1px solid #bdbdbd;
+            border-radius: 3px;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.65);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 8px 7px 7px 7px;
+            transform: scale(0.95);
+            transition: transform 0.2s ease;
+        }
+
+        .saldo-modal-overlay.active .saldo-dialog {
+            transform: scale(1);
+        }
+
+        .saldo-dialog-title {
+            text-align: center;
+            font-size: 17px;
+            font-weight: 600;
+            color: #0b5388;
+            letter-spacing: 0.2px;
+            margin-bottom: 4px;
+        }
+
+        .saldo-dialog-body {
+            padding: 0 6px;
+            font-size: 13.5px;
+            font-weight: 400;
+            color: #111111;
+            line-height: 1.35;
+            flex: 1;
+        }
+
+        .saldo-dialog-body .saldo-line-time {
+            margin-bottom: 16px;
+        }
+
+        .saldo-dialog-body .saldo-line-amount {
+            font-size: 14px;
+            color: #111111;
+            white-space: nowrap;
+        }
+
+        .saldo-ok-btn {
+            width: 100%;
+            height: 46px;
+            border: 1px solid #14588c;
+            border-radius: 5px;
+            background: linear-gradient(180deg, #3ca5eb 0%, #1982c9 48%, #0b67ad 52%, #09528c 100%);
+            box-shadow: inset 0 1px 1px rgba(255,255,255,0.45), 0 2px 3px rgba(0,0,0,0.3);
+            color: #ffffff;
+            font-family: 'Open Sans', sans-serif;
+            font-size: 18px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.1s ease, filter 0.1s ease;
+            text-shadow: 0 1px 1px rgba(0,0,0,0.35);
+            margin-top: 8px;
+        }
+
+        .saldo-ok-btn:active {
+            transform: scale(0.98);
+            filter: brightness(0.93);
+        }
+
+        /* =========================================
+           HALAMAN / POP-UP m-Info LENGKAP
+           ========================================= */
+        .minfo-overlay {
+            position: fixed;
+            top: 0;
+            bottom: 64px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 412px;
+            background-color: #002855;
+            z-index: 60;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            transition: filter 0.25s ease;
+        }
+
+        .minfo-overlay.active {
+            display: flex;
+        }
+
+        .minfo-overlay.dimmed {
+            filter: brightness(0.65) blur(1.5px);
+        }
+
+        .minfo-header {
+            background-color: #ffffff;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            flex-shrink: 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .minfo-header-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1a4b78;
+            letter-spacing: 0.2px;
+        }
+
+        .minfo-header-box {
+            position: absolute;
+            right: 28px;
+            width: 16px;
+            height: 16px;
+            background-color: #7ed321;
+            border: 1px solid #5ca814;
+            border-radius: 2px;
+        }
+
+        .minfo-body {
+            flex: 1;
+            padding: 8px 10px 10px 10px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            background-color: #002855;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .minfo-card {
+            background-color: #ffffff;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.35);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .minfo-card-top {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 7px 12px 7px 9px;
+            background: linear-gradient(180deg, #f4f7fa 0%, #ffffff 100%);
+            border-bottom: 1px solid #e2e6ea;
+        }
+
+        .minfo-top-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(180deg, #008bd0 0%, #006ca8 100%);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 
+                inset 0 2px 3px rgba(255,255,255,0.25),
+                inset 0 -3px 4px rgba(0,0,0,0.3),
+                0 2px 4px rgba(0,0,0,0.25);
+            flex-shrink: 0;
+        }
+
+        .minfo-top-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #0b5388;
+            letter-spacing: 0.2px;
+        }
+
+        .minfo-section-bar {
+            background-color: #4f4f4f;
+            color: #ffffff;
+            font-size: 12.5px;
+            font-weight: 400;
+            padding: 3px 10px;
+            letter-spacing: 0.2px;
+        }
+
+        .minfo-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 5.5px 12px 5.5px 14px;
+            border-bottom: 1px solid #eeeeee;
+            cursor: pointer;
+            background-color: #ffffff;
+            transition: background-color 0.12s ease;
+        }
+
+        .minfo-row:last-child {
+            border-bottom: none;
+        }
+
+        .minfo-row:active {
+            background-color: #f0f5fa;
+        }
+
+        .minfo-row.indented .minfo-row-text {
+            padding-left: 14px;
+        }
+
+        .minfo-row-text {
+            font-size: 14.5px;
+            font-weight: 400;
+            color: #124e82;
+            letter-spacing: 0.1px;
+        }
+
+        .minfo-chevron {
+            width: 15px;
+            height: 15px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* =========================================
+           OVERLAY KAMERA QRIS
+           ========================================= */
+        .camera-overlay {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            max-width: 412px;
+            margin: 0 auto;
+            background-color: #000;
+            z-index: 100;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .camera-overlay.active {
+            display: flex;
+        }
+
+        #qrVideo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            inset: 0;
+        }
+
+        .scanner-frame {
+            position: relative;
+            width: 240px;
+            height: 240px;
+            border-radius: 16px;
+            box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.55);
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            z-index: 2;
+            overflow: hidden;
+        }
+
+        .scanner-frame::before,
+        .scanner-frame::after,
+        .scanner-corner::before,
+        .scanner-corner::after {
+            content: '';
+            position: absolute;
+            width: 32px;
+            height: 32px;
+            border-color: #00a8ff;
+            border-style: solid;
+            border-width: 0;
+        }
+
+        .scanner-frame::before { top: 0; left: 0; border-top-width: 4px; border-left-width: 4px; border-top-left-radius: 14px; }
+        .scanner-frame::after { top: 0; right: 0; border-top-width: 4px; border-right-width: 4px; border-top-right-radius: 14px; }
+        .scanner-corner::before { bottom: 0; left: 0; border-bottom-width: 4px; border-left-width: 4px; border-bottom-left-radius: 14px; }
+        .scanner-corner::after { bottom: 0; right: 0; border-bottom-width: 4px; border-right-width: 4px; border-bottom-right-radius: 14px; }
+        .scanner-corner { position: absolute; inset: 0; pointer-events: none; }
+
+        .scanner-line {
+            position: absolute;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #00c6ff, transparent);
+            box-shadow: 0 0 10px #00c6ff;
+            animation: scanMove 2s linear infinite;
+            z-index: 3;
+        }
+
+        @keyframes scanMove {
+            0% { top: 8%; }
+            50% { top: 92%; }
+            100% { top: 8%; }
+        }
+
+        .camera-topbar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 18px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 5;
+            background: linear-gradient(180deg, rgba(0,0,0,0.75), transparent);
+        }
+
+        .camera-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: 0.3px;
+        }
+
+        .camera-close-btn {
+            background: rgba(255,255,255,0.18);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 20px;
+            padding: 6px 14px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            backdrop-filter: blur(4px);
+        }
+
+        .camera-bottom-info {
+            position: absolute;
+            bottom: 36px;
+            left: 20px;
+            right: 20px;
+            text-align: center;
+            z-index: 5;
+            background: rgba(0, 40, 85, 0.78);
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 12.5px;
+            color: #e6f2ff;
+            backdrop-filter: blur(6px);
+        }
+
+        .camera-error {
+            position: relative;
+            z-index: 5;
+            color: #ffdddd;
+            background: rgba(160, 20, 20, 0.85);
+            padding: 14px 18px;
+            border-radius: 10px;
+            font-size: 12.5px;
+            text-align: center;
+            max-width: 85%;
+            display: none;
+        }
+
+        /* Penyesuaian layar pendek (vertikal saja) */
+        @media (max-height: 740px) {
+            .header { height: 56px; }
+            .main-content { padding-top: 14px; padding-bottom: 84px; }
+            .greeting { font-size: 15px; }
+            .username { font-size: 20px; margin-bottom: 10px; }
+            .banner { height: 54px; margin-bottom: 14px; }
+            .menu-grid { row-gap: 10px; }
+            .icon-box { height: 68px; }
+            .menu-label { font-size: 11px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+
+    <!-- AREA YANG AKAN DI-BLUR -->
+    <div class="blur-target" id="blurTarget">
+        <!-- HEADER -->
+        <header class="header">
+            <div class="logo-bca">
+                <span class="bca">BCA</span>
+                <span class="mobile">mobile</span>
+            </div>
+            <div class="header-right">
+                <div class="status-box" id="statusBox" title="Status Koneksi"></div>
+                <div class="logout-icon" id="logoutTrigger" title="Logout">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+                        <path d="M9 4H5C3.89543 4 3 4.89543 3 6V18C3 19.1046 3.89543 20 5 20H9" stroke="#0060af" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M15 8L19 12L15 16" stroke="#0060af" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M19 12H9" stroke="#0060af" stroke-width="2.5" stroke-linecap="round"/>
+                    </svg>
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <div class="greeting">Selamat datang,</div>
+            <div class="username">UMBAR WALUYO</div>
+
+            <!-- BANNER -->
+            <div class="banner">
+                <div class="orb-left"></div>
+                <div class="orb-right"></div>
+                <div class="banner-title-top">THE NEW GACHA</div>
+                <div class="banner-title-mid">BERHADIAH</div>
+                <div class="banner-cta">
+                    Main & Dapatkan Hadiah <span>&gt;</span>
+                </div>
+            </div>
+
+            <!-- MENU GRID -->
+            <div class="menu-grid">
+                <!-- 1. m-Info -->
+                <div class="menu-item" id="minfoBtn">
+                    <div class="icon-box">
+                        <svg width="40" height="40" viewBox="0 0 48 48" fill="none">
+                            <path d="M10 18L28 10L38 14L20 22L10 18Z" fill="white"/>
+                            <path d="M12 23L32 15V22C32 22 34 24 32 28L28 27V34L12 30V23Z" fill="white" stroke="#0075b2" stroke-width="1.5"/>
+                            <rect x="11" y="24" width="26" height="4" rx="1" transform="rotate(12 11 24)" fill="white"/>
+                            <rect x="14" y="29" width="20" height="4" rx="1" transform="rotate(12 14 29)" fill="white"/>
+                            <rect x="17" y="34" width="14" height="4" rx="1" transform="rotate(12 17 34)" fill="white"/>
+                        </svg>
+                    </div>
+                    <span class="menu-label">m-Info</span>
+                </div>
+
+                <!-- 2. m-Transfer -->
+                <div class="menu-item">
+                    <div class="icon-box">
+                        <svg width="38" height="38" viewBox="0 0 40 40" fill="none">
+                            <path d="M12 16L20 8L28 16H23V21H17V16H12Z" fill="white"/>
+                            <path d="M28 24L20 32L12 24H17V19H23V24H28Z" fill="white"/>
+                        </svg>
+                    </div>
+                    <span class="menu-label">m-Transfer</span>
+                </div>
+
+                <!-- 3. m-Payment -->
+                <div class="menu-item">
+                    <div class="icon-box">
+                        <svg width="40" height="40" viewBox="0 0 48 48" fill="none">
+                            <path d="M14 29C14 29 19 24 24 24C29 24 28 28 23 30L18 32L26 35C29 36 32 34 35 31L38 28C40 26 42 29 39 32C35 36 31 40 25 40C19 40 12 34 12 34L14 29Z" fill="white"/>
+                            <rect x="24" y="9" width="11" height="21" rx="1.5" fill="white" stroke="#0075b2" stroke-width="1"/>
+                            <text x="29.5" y="22" font-size="7" font-weight="bold" fill="#0075b2" text-anchor="middle" transform="rotate(-90 29.5 18)">Rp</text>
+                        </svg>
+                    </div>
+                    <span class="menu-label">m-Payment</span>
+                </div>
+
+                <!-- 4. m-Commerce -->
+                <div class="menu-item">
+                    <div class="icon-box">
+                        <svg width="40" height="40" viewBox="0 0 48 48" fill="none">
+                            <path d="M8 12H13L16 28H35" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M15 16H38L34 24H17L15 16Z" fill="white"/>
+                            <circle cx="18" cy="34" r="3.5" fill="white"/>
+                            <circle cx="32" cy="34" r="3.5" fill="white"/>
+                        </svg>
+                    </div>
+                    <span class="menu-label">m-Commerce</span>
+                </div>
+
+                <!-- 5. Cardless -->
+                <div class="menu-item">
+                    <div class="icon-box">
+                        <svg width="38" height="38" viewBox="0 0 48 48" fill="none">
+                            <path d="M19 9C19 9 22 12 22 15" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M16 11C16 11 18 13 18 15" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                            <rect x="17" y="11" width="15" height="26" rx="2" stroke="white" stroke-width="2.5" fill="none"/>
+                            <circle cx="29" cy="25" r="5.5" fill="white"/>
+                            <text x="29" y="27.5" font-size="6.5" font-weight="bold" fill="#0075b2" text-anchor="middle">Rp</text>
+                        </svg>
+                    </div>
+                    <span class="menu-label">Cardless</span>
+                </div>
+
+                <!-- 6. m-Admin -->
+                <div class="menu-item">
+                    <div class="icon-box">
+                        <svg width="38" height="38" viewBox="0 0 48 48" fill="none">
+                            <circle cx="21" cy="17" r="6.5" stroke="white" stroke-width="3" fill="none"/>
+                            <path d="M10 35C10 28 14 25 21 25C24 25 26.5 25.8 28.5 27" stroke="white" stroke-width="3" stroke-linecap="round"/>
+                            <circle cx="31" cy="32" r="5" fill="white"/>
+                            <circle cx="31" cy="32" r="2" fill="#0075b2"/>
+                            <path d="M31 25V27M31 37V39M24 32H26M36 32H38M26 27L27.5 28.5M34.5 35.5L36 37M36 27L34.5 28.5M27.5 35.5L26 37" stroke="white" stroke-width="2.2" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <span class="menu-label">m-Admin</span>
+                </div>
+
+                <!-- 7. BCA Keyboard -->
+                <div class="menu-item">
+                    <div class="icon-box small-icon">
+                        <svg width="44" height="40" viewBox="0 0 52 46" fill="none">
+                            <rect x="4" y="15" width="14" height="14" rx="2" fill="white"/>
+                            <path d="M11 28V18M11 22C8 22 7 19 7 17C9 17 11 19 11 22ZM11 24C14 24 15 21 15 19C13 19 11 21 11 24Z" stroke="#0075b2" stroke-width="1.3"/>
+                            <rect x="20" y="17" width="4" height="4" fill="white"/>
+                            <rect x="26" y="17" width="4" height="4" fill="white"/>
+                            <rect x="32" y="17" width="4" height="4" fill="white"/>
+                            <rect x="38" y="17" width="4" height="4" fill="white"/>
+                            <rect x="44" y="17" width="4" height="4" fill="white"/>
+                            <rect x="20" y="23" width="4" height="4" fill="white"/>
+                            <rect x="26" y="23" width="4" height="4" fill="white"/>
+                            <rect x="32" y="23" width="4" height="4" fill="white"/>
+                            <rect x="38" y="23" width="4" height="4" fill="white"/>
+                            <rect x="44" y="23" width="4" height="4" fill="white"/>
+                            <rect x="20" y="29" width="12" height="4" fill="white"/>
+                            <rect x="34" y="29" width="14" height="4" fill="white"/>
+                        </svg>
+                    </div>
+                    <span class="menu-label">BCA<br>Keyboard</span>
+                </div>
+
+                <!-- 8. Flazz -->
+                <div class="menu-item">
+                    <div class="icon-box">
+                        <svg width="62" height="32" viewBox="0 0 68 34" fill="none">
+                            <rect x="3" y="4" width="62" height="24" rx="3" stroke="white" stroke-width="2" fill="none"/>
+                            <text x="34" y="22" font-family="Arial, sans-serif" font-style="italic" font-weight="900" font-size="15" fill="white" text-anchor="middle" letter-spacing="0.5">Flazz</text>
+                            <path d="M24 9L21 17H25L23 24" stroke="white" stroke-width="1.8" fill="none"/>
+                        </svg>
+                    </div>
+                    <span class="menu-label">Flazz</span>
+                </div>
+
+                <!-- 9. BagiBagi -->
+                <div class="menu-item">
+                    <div class="icon-box">
+                        <svg width="46" height="46" viewBox="0 0 48 48" fill="none">
+                            <path d="M18 13C15 9 11 11 13 15C14 17 18 16 18 13Z" stroke="white" stroke-width="2.5" fill="none"/>
+                            <path d="M30 13C33 9 37 11 35 15C34 17 30 16 30 13Z" stroke="white" stroke-width="2.5" fill="none"/>
+                            <circle cx="24" cy="13" r="2" fill="white"/>
+                            <text x="24" y="26" font-family="Arial Rounded MT Bold, sans-serif" font-weight="900" font-size="11" fill="white" text-anchor="middle">Bagi</text>
+                            <text x="24" y="37" font-family="Arial Rounded MT Bold, sans-serif" font-weight="900" font-size="11" fill="white" text-anchor="middle">Bagi</text>
+                        </svg>
+                    </div>
+                    <span class="menu-label">BagiBagi</span>
+                </div>
+
+                <!-- 10. Lifestyle -->
+                <div class="menu-item">
+                    <div class="icon-box">
+                        <svg width="40" height="40" viewBox="0 0 48 48" fill="none">
+                            <rect x="10" y="19" width="14" height="18" rx="1.5" stroke="white" stroke-width="2.5" fill="none"/>
+                            <path d="M14 19V15C14 13 15.5 12 17 12C18.5 12 20 13 20 15V19" stroke="white" stroke-width="2.5"/>
+                            <rect x="21" y="23" width="14" height="16" rx="1.5" fill="white"/>
+                            <path d="M25 23V20C25 18.5 26.2 17.5 28 17.5C29.8 17.5 31 18.5 31 20V23" stroke="white" stroke-width="2"/>
+                            <rect x="16" y="33" width="9" height="7" fill="white" stroke="#0075b2" stroke-width="1"/>
+                            <path d="M20.5 33V40M16 36.5H25" stroke="#0075b2" stroke-width="1.2"/>
+                        </svg>
+                    </div>
+                    <span class="menu-label">Lifestyle</span>
+                </div>
+
+                <!-- 11. Financial Diary -->
+                <div class="menu-item">
+                    <div class="icon-box">
+                        <div class="fd-icon-wrapper">
+                            <svg class="fd-check-svg" viewBox="0 0 48 48" fill="none">
+                                <defs>
+                                    <linearGradient id="blueCheckGrad" x1="10" y1="14" x2="38" y2="36" gradientUnits="userSpaceOnUse">
+                                        <stop offset="0%" stop-color="#1d70b8"/>
+                                        <stop offset="50%" stop-color="#0e4d92"/>
+                                        <stop offset="100%" stop-color="#08336b"/>
+                                    </linearGradient>
+                                </defs>
+                                <path d="M13.5 17.5 C15.5 17.2 17.5 18.2 19 20.5 L22.8 26.8 L34.8 10.5 C35.8 9.2 37.3 9.2 37.5 10.3 C37.6 11 36.8 12.2 35.5 13.8 L23.8 34.2 C23.2 35.2 22.2 35.7 21.2 35.7 C20.2 35.7 19.3 35.1 18.7 34 L12.2 20.2 C11.6 19.1 11.8 17.8 13.5 17.5 Z" fill="url(#blueCheckGrad)"/>
+                                <path d="M34.5 12.2 C35.8 10.2 37.5 8.5 38.8 8.2 C39.2 8.1 39.3 8.6 39 9.2 C38 11 36.2 13.2 34.5 14.8 Z" fill="#0e4d92"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <span class="menu-label">Financial<br>Diary</span>
+                </div>
+
+                <!-- 12. Admin -->
+                <div class="menu-item">
+                    <div class="icon-box">
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none">
+                            <circle cx="12" cy="8" r="4" fill="white"/>
+                            <path d="M4 20C4 16.2 7.2 14 12 14C16.8 14 20 16.2 20 20V21H4V20Z" fill="white"/>
+                        </svg>
+                    </div>
+                    <span class="menu-label">Admin</span>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- =========================================
+         POP-UP SUBMENU TRANSAKSI
+         ========================================= -->
+    <div class="transaction-popup" id="transactionPopup">
+        <div class="popup-list">
+            <div class="popup-item">
+                <div class="popup-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                        <path d="M7 4L12 9H9V13H7V9H4L7 4Z" fill="#0060af"/>
+                        <path d="M17 20L12 15H15V11H17V15H20L17 20Z" fill="#0060af"/>
+                        <path d="M4 9H10V11H4V9Z" fill="#0060af" opacity="0.2"/>
+                    </svg>
+                </div>
+                <span class="popup-text">Transfer</span>
+            </div>
+
+            <div class="popup-item">
+                <div class="popup-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                        <path d="M7 14C7 14 9.5 11.5 12 11.5C14.5 11.5 14 13.5 11.5 14.5L9 15.5L13 17C14.5 17.5 16 16.5 17.5 15L19 13.5C20 12.5 21 14 19.5 15.5C17.5 17.5 15.5 19.5 12.5 19.5C9.5 19.5 6 16.5 6 16.5L7 14Z" fill="#0060af"/>
+                        <rect x="12" y="4" width="6" height="11" rx="1" fill="#0060af"/>
+                        <text x="15" y="11" font-size="4.5" font-weight="bold" fill="#fff" text-anchor="middle" transform="rotate(-90 15 9.5)">Rp</text>
+                    </svg>
+                </div>
+                <span class="popup-text">Payment</span>
+            </div>
+
+            <div class="popup-item">
+                <div class="popup-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                        <path d="M3 5H5.5L7 14H18.5" stroke="#0060af" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M6.5 7.5H20L18 12H7.5L6.5 7.5Z" fill="#0060af"/>
+                        <circle cx="8.5" cy="17.5" r="1.8" fill="#0060af"/>
+                        <circle cx="16.5" cy="17.5" r="1.8" fill="#0060af"/>
+                    </svg>
+                </div>
+                <span class="popup-text">Commerce</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================
+         POP-UP KONFIRMASI LOGOUT
+         ========================================= -->
+    <div class="logout-modal-overlay" id="logoutModalOverlay">
+        <div class="logout-dialog">
+            <div class="logout-dialog-title">Logout</div>
+            <div class="logout-dialog-body">Anda akan logout dari BCA mobile</div>
+            <div class="logout-dialog-actions">
+                <button class="logout-btn" id="cancelLogoutBtn">Cancel</button>
+                <button class="logout-btn" id="confirmLogoutBtn">Logout</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================
+         HALAMAN / POP-UP m-Info LENGKAP
+         ========================================= -->
+    <div class="minfo-overlay" id="minfoOverlay">
+        <div class="minfo-header">
+            <div class="minfo-header-title">m-Info</div>
+            <div class="minfo-header-box" id="minfoHeaderBox"></div>
+        </div>
+
+        <div class="minfo-body" id="minfoBody">
+            <div class="minfo-card">
+                <div class="minfo-card-top">
+                    <div class="minfo-top-icon">
+                        <svg width="28" height="28" viewBox="0 0 48 48" fill="none">
+                            <path d="M10 18L28 10L38 14L20 22L10 18Z" fill="white"/>
+                            <path d="M12 23L32 15V22C32 22 34 24 32 28L28 27V34L12 30V23Z" fill="white" stroke="#0075b2" stroke-width="1.5"/>
+                            <rect x="11" y="24" width="26" height="4" rx="1" transform="rotate(12 11 24)" fill="white"/>
+                            <rect x="14" y="29" width="20" height="4" rx="1" transform="rotate(12 14 29)" fill="white"/>
+                            <rect x="17" y="34" width="14" height="4" rx="1" transform="rotate(12 17 34)" fill="white"/>
+                        </svg>
+                    </div>
+                    <div class="minfo-top-title">m-Info</div>
+                </div>
+
+                <div class="minfo-row" id="infoSaldoBtn">
+                    <span class="minfo-row-text">Info Saldo</span>
+                    <span class="minfo-chevron">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 6L15 12L9 18" stroke="#0060af" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </span>
+                </div>
+                <div class="minfo-row">
+                    <span class="minfo-row-text">Mutasi Rekening</span>
+                    <span class="minfo-chevron">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 6L15 12L9 18" stroke="#0060af" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </span>
+                </div>
+                <div class="minfo-row">
+                    <span class="minfo-row-text">Rekening Deposito</span>
+                    <span class="minfo-chevron">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 6L15 12L9 18" stroke="#0060af" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </span>
+                </div>
+                <div class="minfo-row">
+                    <span class="minfo-row-text">Info Reward BCA</span>
+                    <span class="minfo-chevron">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 6L15 12L9 18" stroke="#0060af" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </span>
+                </div>
+
+                <div class="minfo-section-bar">Info Reksadana</div>
+                <div class="minfo-row indented">
+                    <span class="minfo-row-text">NAB Reksadana</span>
+                    <span class="minfo-chevron">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 6L15 12L9 18" stroke="#0060af" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </span>
+                </div>
+                <div class="minfo-row indented">
+                    <span class="minfo-row-text">Saldo Reksadana</span>
+                    <span class="minfo-chevron">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 6L15 12L9 18" stroke="#0060af" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </span>
+                </div>
+
+                <div class="minfo-row">
+                    <span class="minfo-row-text">Info Kurs</span>
+                    <span class="minfo-chevron">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 6L15 12L9 18" stroke="#0060af" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </span>
+                </div>
+
+                <div class="minfo-section-bar">Info RDN</div>
+                <div class="minfo-row indented">
+                    <span class="minfo-row-text">Info Saldo</span>
+                    <span class="minfo-chevron">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 6L15 12L9 18" stroke="#0060af" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </span>
+                </div>
+                <div class="minfo-row indented">
+                    <span class="minfo-row-text">Mutasi Rekening</span>
+                    <span class="minfo-chevron">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 6L15 12L9 18" stroke="#0060af" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </span>
+                </div>
+
+                <div class="minfo-section-bar">Info KPR</div>
+                <div class="minfo-row indented">
+                    <span class="minfo-row-text">Inquiry Pinjaman</span>
+                    <span class="minfo-chevron">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 6L15 12L9 18" stroke="#0060af" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </span>
+                </div>
+
+                <div class="minfo-section-bar">Info Kartu Kredit</div>
+                <div class="minfo-row indented">
+                    <span class="minfo-row-text">Saldo</span>
+                    <span class="minfo-chevron">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 6L15 12L9 18" stroke="#0060af" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </span>
+                </div>
+                <div class="minfo-row indented">
+                    <span class="minfo-row-text">Transaksi dan Tagihan</span>
+                    <span class="minfo-chevron">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 6L15 12L9 18" stroke="#0060af" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </span>
+                </div>
+
+                <div class="minfo-row">
+                    <span class="minfo-row-text">Lainnya</span>
+                    <span class="minfo-chevron">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 6L15 12L9 18" stroke="#0060af" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </span>
+                </div>
+                <div class="minfo-row">
+                    <span class="minfo-row-text">Inbox</span>
+                    <span class="minfo-chevron">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 6L15 12L9 18" stroke="#0060af" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================
+         POP-UP INFO SALDO
+         ========================================= -->
+    <div class="saldo-modal-overlay" id="saldoModalOverlay">
+        <div class="saldo-dialog">
+            <div class="saldo-dialog-title">m-Info</div>
+            <div class="saldo-dialog-body">
+                <div>m-Info:</div>
+                <div class="saldo-line-time" id="saldoDateTime">25/12 15:07:41</div>
+                <div class="saldo-line-amount">3300948714 &nbsp; Rp. 109,556.40</div>
+            </div>
+            <button class="saldo-ok-btn" id="saldoOkBtn">OK</button>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="bottom-nav" id="bottomNav">
+        <div class="nav-item active" id="homeNav">
+            <svg viewBox="0 0 24 24">
+                <path d="M12 3L2 12H5V20H10V15H14V20H19V12H22L12 3Z"/>
+            </svg>
+            <span>Home</span>
+        </div>
+
+        <div class="nav-item" id="transaksiNav">
+            <svg viewBox="0 0 24 24">
+                <path d="M4 6C2.9 6 2 6.9 2 8V16C2 17.1 2.9 18 4 18H20C21.1 18 22 17.1 22 16V8C22 6.9 21.1 6 20 6H4ZM4 8H20V11H4V8ZM4 13H11V16H4V13Z"/>
+                <path d="M7 4H17V6H7V4Z"/>
+            </svg>
+            <span>Transaksi</span>
+        </div>
+
+        <div class="nav-center-wrapper">
+            <div class="qris-button" id="qrisBtn" title="Buka Kamera QRIS">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+                    <rect x="3" y="3" width="7" height="7" stroke="white" stroke-width="2"/>
+                    <rect x="14" y="3" width="7" height="7" stroke="white" stroke-width="2"/>
+                    <rect x="3" y="14" width="7" height="7" stroke="white" stroke-width="2"/>
+                    <rect x="5.5" y="5.5" width="2" height="2" fill="white"/>
+                    <rect x="16.5" y="5.5" width="2" height="2" fill="white"/>
+                    <rect x="5.5" y="16.5" width="2" height="2" fill="white"/>
+                    <path d="M14 14H17V17H14V14ZM18 14H21V17H18V14ZM14 18H17V21H14V18ZM19 19H21V21H19V19Z" fill="white"/>
+                </svg>
+            </div>
+            <div class="qris-label-logo">QRIS<span>™</span></div>
+        </div>
+
+        <div class="nav-item">
+            <svg viewBox="0 0 24 24">
+                <path d="M12 22C13.1 22 14 21.1 14 20H10C10 21.1 10.9 22 12 22ZM18 16V11C18 7.93 16.36 5.36 13.5 4.68V4C13.5 3.17 12.83 2.5 12 2.5C11.17 2.5 10.5 3.17 10.5 4V4.68C7.63 5.36 6 7.92 6 11V16L4 18V19H20V18L18 16Z"/>
+            </svg>
+            <span>Notifikasi</span>
+        </div>
+
+        <div class="nav-item">
+            <svg viewBox="0 0 24 24">
+                <path d="M12 12C14.21 12 16 10.21 16 8C16 5.79 14.21 4 12 4C9.79 4 8 5.79 8 8C8 10.21 9.79 12 12 12ZM12 14C9.33 14 4 15.34 4 18V20H20V18C20 15.34 14.67 14 12 14Z"/>
+            </svg>
+            <span>Akun Saya</span>
+        </div>
+    </nav>
+</div>
+
+<!-- OVERLAY KAMERA QRIS -->
+<div class="camera-overlay" id="cameraOverlay">
+    <video id="qrVideo" autoplay playsinline muted></video>
+
+    <div class="camera-topbar">
+        <div class="camera-title">Scan QRIS</div>
+        <button class="camera-close-btn" id="closeCameraBtn">Tutup</button>
+    </div>
+
+    <div class="scanner-frame">
+        <div class="scanner-corner"></div>
+        <div class="scanner-line"></div>
+    </div>
+
+    <div class="camera-error" id="cameraError"></div>
+
+    <div class="camera-bottom-info" id="cameraInfo">
+        Arahkan kamera ke kode QRIS untuk memindai pembayaran
+    </div>
+</div>
+
+<script>
+    /* =========================================
+       INDIKATOR STATUS KONEKSI (HIJAU / BIRU / MERAH)
+       ========================================= */
+    const statusBox = document.getElementById('statusBox');
+    const minfoHeaderBox = document.getElementById('minfoHeaderBox');
+
+    let bluePulseTimer = null;
+    let randomCycleTimer = null;
+    let isOnline = navigator.onLine;
+
+    function getRandomBlueDuration() {
+        // Durasi acak antara 0.5 detik (500ms) hingga 0.8 detik (800ms)
+        return Math.floor(Math.random() * (800 - 500 + 1)) + 500;
+    }
+
+    function getRandomCycleDelay() {
+        // Rentang acak 1 - 3 detik (1000ms - 3000ms)
+        return Math.floor(Math.random() * (3000 - 1000 + 1)) + 1000;
+    }
+
+    function clearBluePulse() {
+        if (bluePulseTimer) {
+            clearTimeout(bluePulseTimer);
+            bluePulseTimer = null;
+        }
+    }
+
+    function syncStatusBox() {
+        if (!isOnline) {
+            statusBox.classList.remove('blue');
+            statusBox.classList.add('red');
+            minfoHeaderBox.style.backgroundColor = '#e53935';
+            minfoHeaderBox.style.borderColor = '#b71c1c';
+            clearBluePulse();
+            return;
+        }
+
+        // Online: hijau secara default
+        statusBox.classList.remove('red');
+        if (!statusBox.classList.contains('blue')) {
+            statusBox.classList.add('green');
+            minfoHeaderBox.style.backgroundColor = '#7ed321';
+            minfoHeaderBox.style.borderColor = '#5ca814';
+        }
+    }
+
+    // Fungsi memicu kedip biru (0.5 - 0.8 detik acak)
+    function pulseBlue() {
+        if (!isOnline) return;
+        clearBluePulse();
+        statusBox.classList.remove('red');
+        statusBox.classList.add('blue');
+        minfoHeaderBox.style.backgroundColor = '#008bd0';
+        minfoHeaderBox.style.borderColor = '#006ca8';
+
+        const duration = getRandomBlueDuration();
+        bluePulseTimer = setTimeout(() => {
+            if (isOnline) {
+                statusBox.classList.remove('blue');
+                minfoHeaderBox.style.backgroundColor = '#7ed321';
+                minfoHeaderBox.style.borderColor = '#5ca814';
+            }
+            bluePulseTimer = null;
+        }, duration);
+    }
+
+    // Siklus acak latar belakang: setiap 1-3 detik kedip biru 1-3 kali
+    function scheduleRandomActivity() {
+        if (randomCycleTimer) clearTimeout(randomCycleTimer);
+
+        const delay = getRandomCycleDelay();
+        randomCycleTimer = setTimeout(() => {
+            if (isOnline) {
+                // Jumlah kedipan acak 1 sampai 3 kali per siklus
+                const pulseCount = Math.floor(Math.random() * 3) + 1;
+                let current = 0;
+
+                function triggerNextPulse() {
+                    if (!isOnline) return;
+                    pulseBlue();
+                    current++;
+                    if (current < pulseCount) {
+                        const gap = Math.floor(Math.random() * 450) + 250;
+                        setTimeout(triggerNextPulse, gap);
+                    }
+                }
+                triggerNextPulse();
+            }
+            scheduleRandomActivity();
+        }, delay);
+    }
+
+    // Pantau status internet
+    window.addEventListener('online', () => {
+        isOnline = true;
+        syncStatusBox();
+    });
+
+    window.addEventListener('offline', () => {
+        isOnline = false;
+        syncStatusBox();
+    });
+
+    syncStatusBox();
+    scheduleRandomActivity();
+
+    // Setiap kali user menekan/memilih menu apapun -> kedip biru tanda proses
+    document.querySelectorAll('.menu-item, .nav-item, .popup-item, .qris-button, .minfo-row, .logout-icon').forEach(el => {
+        el.addEventListener('click', () => {
+            if (isOnline) {
+                pulseBlue();
+            }
+        });
+    });
+
+    /* =========================================
+       LOGIKA POPUP TRANSAKSI & BLUR
+       ========================================= */
+    const transaksiNav = document.getElementById('transaksiNav');
+    const homeNav = document.getElementById('homeNav');
+    const transactionPopup = document.getElementById('transactionPopup');
+    const blurTarget = document.getElementById('blurTarget');
+    let popupOpen = false;
+
+    function toggleTransaksiPopup() {
+        if (logoutOpen || minfoOpen) return;
+        popupOpen = !popupOpen;
+        if (popupOpen) {
+            transactionPopup.classList.add('open');
+            blurTarget.classList.add('blurred');
+            transaksiNav.classList.add('active');
+            homeNav.classList.remove('active');
+        } else {
+            closeTransaksiPopup();
+        }
+    }
+
+    function closeTransaksiPopup() {
+        popupOpen = false;
+        transactionPopup.classList.remove('open');
+        blurTarget.classList.remove('blurred');
+        transaksiNav.classList.remove('active');
+        homeNav.classList.add('active');
+    }
+
+    transaksiNav.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleTransaksiPopup();
+    });
+
+    homeNav.addEventListener('click', () => {
+        if (popupOpen) closeTransaksiPopup();
+        if (minfoOpen) closeMinfo();
+    });
+
+    blurTarget.addEventListener('click', () => {
+        if (popupOpen) closeTransaksiPopup();
+    });
+
+    document.querySelectorAll('.popup-item').forEach(item => {
+        item.addEventListener('click', () => {
+            closeTransaksiPopup();
+        });
+    });
+
+    /* =========================================
+       LOGIKA POPUP KONFIRMASI LOGOUT
+       ========================================= */
+    const logoutTrigger = document.getElementById('logoutTrigger');
+    const logoutModalOverlay = document.getElementById('logoutModalOverlay');
+    const cancelLogoutBtn = document.getElementById('cancelLogoutBtn');
+    const confirmLogoutBtn = document.getElementById('confirmLogoutBtn');
+    let logoutOpen = false;
+
+    function openLogoutModal() {
+        if (popupOpen) closeTransaksiPopup();
+        if (minfoOpen) closeMinfo();
+        logoutOpen = true;
+        logoutModalOverlay.classList.add('active');
+        blurTarget.classList.add('blurred');
+    }
+
+    function closeLogoutModal() {
+        logoutOpen = false;
+        logoutModalOverlay.classList.remove('active');
+        blurTarget.classList.remove('blurred');
+    }
+
+    logoutTrigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openLogoutModal();
+    });
+
+    cancelLogoutBtn.addEventListener('click', closeLogoutModal);
+
+    confirmLogoutBtn.addEventListener('click', () => {
+        closeLogoutModal();
+        setTimeout(() => {
+            alert('Anda telah logout dari BCA mobile.');
+        }, 200);
+    });
+
+    /* =========================================
+       LOGIKA POP-UP m-Info & INFO SALDO (REAL-TIME)
+       ========================================= */
+    const minfoBtn = document.getElementById('minfoBtn');
+    const minfoOverlay = document.getElementById('minfoOverlay');
+    const minfoBody = document.getElementById('minfoBody');
+    const infoSaldoBtn = document.getElementById('infoSaldoBtn');
+    const saldoModalOverlay = document.getElementById('saldoModalOverlay');
+    const saldoOkBtn = document.getElementById('saldoOkBtn');
+    const saldoDateTime = document.getElementById('saldoDateTime');
+    let minfoOpen = false;
+    let saldoModalOpen = false;
+    let saldoTimer = null;
+
+    function updateSaldoDateTime() {
+        const now = new Date();
+        const dd = String(now.getDate()).padStart(2, '0');
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const hh = String(now.getHours()).padStart(2, '0');
+        const min = String(now.getMinutes()).padStart(2, '0');
+        const ss = String(now.getSeconds()).padStart(2, '0');
+        saldoDateTime.textContent = `${dd}/${mm} ${hh}:${min}:${ss}`;
+    }
+
+    function openMinfo() {
+        if (popupOpen) closeTransaksiPopup();
+        if (logoutOpen) closeLogoutModal();
+        minfoOpen = true;
+        minfoOverlay.classList.add('active');
+        blurTarget.classList.add('blurred');
+    }
+
+    function closeMinfo() {
+        minfoOpen = false;
+        minfoOverlay.classList.remove('active');
+        blurTarget.classList.remove('blurred');
+    }
+
+    function openSaldoModal() {
+        updateSaldoDateTime();
+        if (saldoTimer) clearInterval(saldoTimer);
+        saldoTimer = setInterval(updateSaldoDateTime, 1000);
+
+        saldoModalOpen = true;
+        saldoModalOverlay.classList.add('active');
+        minfoOverlay.classList.add('dimmed');
+    }
+
+    function closeSaldoModal() {
+        saldoModalOpen = false;
+        if (saldoTimer) {
+            clearInterval(saldoTimer);
+            saldoTimer = null;
+        }
+        saldoModalOverlay.classList.remove('active');
+        minfoOverlay.classList.remove('dimmed');
+    }
+
+    minfoBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openMinfo();
+    });
+
+    infoSaldoBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openSaldoModal();
+    });
+
+    saldoOkBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeSaldoModal();
+    });
+
+    saldoModalOverlay.addEventListener('click', (e) => {
+        if (e.target === saldoModalOverlay) {
+            closeSaldoModal();
+        }
+    });
+
+    minfoBody.addEventListener('click', (e) => {
+        if (e.target === minfoBody) {
+            closeMinfo();
+        }
+    });
+
+    /* =========================================
+       LOGIKA KAMERA QRIS
+       ========================================= */
+    const qrisBtn = document.getElementById('qrisBtn');
+    const cameraOverlay = document.getElementById('cameraOverlay');
+    const qrVideo = document.getElementById('qrVideo');
+    const closeCameraBtn = document.getElementById('closeCameraBtn');
+    const cameraError = document.getElementById('cameraError');
+    const cameraInfo = document.getElementById('cameraInfo');
+    let mediaStream = null;
+
+    async function openCamera() {
+        if (popupOpen) closeTransaksiPopup();
+        if (logoutOpen || minfoOpen || saldoModalOpen) return;
+
+        cameraOverlay.classList.add('active');
+        cameraError.style.display = 'none';
+        cameraInfo.style.display = 'block';
+        cameraInfo.textContent = 'Membuka kamera...';
+
+        try {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                throw new Error('Browser tidak mendukung akses kamera.');
+            }
+
+            try {
+                mediaStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: { ideal: 'environment' } },
+                    audio: false
+                });
+            } catch (err) {
+                mediaStream = await navigator.mediaDevices.getUserMedia({
+                    video: true,
+                    audio: false
+                });
+            }
+
+            qrVideo.srcObject = mediaStream;
+            await qrVideo.play();
+            cameraInfo.textContent = 'Arahkan kamera ke kode QRIS untuk memindai pembayaran';
+        } catch (error) {
+            console.error('Gagal membuka kamera:', error);
+            cameraInfo.style.display = 'none';
+            cameraError.style.display = 'block';
+            cameraError.innerHTML = 'Tidak dapat mengakses kamera.<br><small>' + 
+                (error.message || 'Pastikan izin kamera diberikan dan halaman dibuka via HTTPS/localhost.') + '</small>';
+        }
+    }
+
+    function closeCamera() {
+        if (mediaStream) {
+            mediaStream.getTracks().forEach(track => track.stop());
+            mediaStream = null;
+        }
+        qrVideo.srcObject = null;
+        cameraOverlay.classList.remove('active');
+        cameraError.style.display = 'none';
+    }
+
+    qrisBtn.addEventListener('click', openCamera);
+    closeCameraBtn.addEventListener('click', closeCamera);
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            if (cameraOverlay.classList.contains('active')) {
+                closeCamera();
+            } else if (saldoModalOpen) {
+                closeSaldoModal();
+            } else if (logoutOpen) {
+                closeLogoutModal();
+            } else if (minfoOpen) {
+                closeMinfo();
+            } else if (popupOpen) {
+                closeTransaksiPopup();
+            }
+        }
+    });
+</script>
+
+</body>
+</html>
